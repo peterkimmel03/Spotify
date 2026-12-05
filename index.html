@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpotyJam — Dein Musik- & Jam-Player</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="logo-row">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+            <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+          </svg>
+        </div>
+        <span class="logo-text">SpotyJam</span>
+      </div>
+
+      <nav class="nav-main">
+        <button class="nav-btn active" data-view="home">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M12.5 3.247a1 1 0 0 0-1 0L4 7.577V20h4.5v-6a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6H20V7.577l-7.5-4.33zm-2-1.732a3 3 0 0 1 3 0l7.5 4.33a2 2 0 0 1 1 1.732V21a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-6h-3v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.577a2 2 0 0 1 1-1.732l7.5-4.33z"/></svg>
+          Startseite
+        </button>
+        <button class="nav-btn" data-view="search">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22"><path d="M10.533 1.279c-5.18 0-9.407 4.14-9.407 9.279s4.226 9.279 9.407 9.279c2.234 0 4.29-.77 5.907-2.058l4.353 4.353a1 1 0 1 0 1.414-1.414l-4.344-4.344a9.157 9.157 0 0 0 2.077-5.816c0-5.14-4.226-9.28-9.407-9.28zm-7.407 9.279c0-4.006 3.302-7.28 7.407-7.28s7.407 3.274 7.407 7.28-3.302 7.279-7.407 7.279-7.407-3.273-7.407-7.28z"/></svg>
+          Suchen
+        </button>
+      </nav>
+
+      <div class="library-section">
+        <div class="library-header">
+          <span>Deine Bibliothek</span>
+          <div class="library-actions">
+            <button class="icon-btn" id="btn-new-playlist" title="Neue Playlist erstellen">+</button>
+            <button class="icon-btn" id="btn-import-spotify" title="Spotify Playlist importieren">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.59V13H9v-2h4V7.41L17.59 12z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="upload-cta" id="btn-upload-songs">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M11 16V7.85l-2.6 2.6L7 9l5-5 5 5-1.4 1.45-2.6-2.6V16h-2zm-5 4q-.825 0-1.413-.588T4 18v-3h2v3h12v-3h2v3q0 .825-.588 1.413T18 20H6z"/></svg>
+          Eigene Lieder hinzufügen
+        </button>
+        <input type="file" id="file-upload-input" accept="audio/*" multiple hidden />
+
+        <div class="playlist-list" id="sidebar-playlists"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="circle-btn" id="btn-back" title="Zurück">‹</button>
+          <div class="search-bar-wrap" id="topbar-search" style="display:none;">
+            <input type="text" id="search-input" placeholder="Was möchtest du hören? (Lieder, Künstler, Playlists...)" />
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="pill-btn eq-btn" id="btn-open-eq" title="Equalizer & Effekte">
+            🎚️ Equalizer
+          </button>
+          <button class="pill-btn jam-btn" id="btn-toggle-jam">
+            <span class="jam-dot"></span> Jam
+          </button>
+        </div>
+      </header>
+
+      <div class="view-container" id="view-container">
+        <!-- Dynamic views rendered here -->
+      </div>
+    </main>
+
+    <!-- Right Jam / Queue Panel -->
+    <aside class="right-panel" id="right-panel">
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-tab="jam">Spotify Jam</button>
+        <button class="panel-tab" data-tab="queue">Warteschlange</button>
+      </div>
+
+      <div class="panel-body" id="panel-jam">
+        <div class="jam-card" id="jam-inactive-view">
+          <div class="jam-hero-icon">🎧</div>
+          <h3>Starte einen Jam</h3>
+          <p>Höre gemeinsam mit Freunden in Echtzeit. Alle können Lieder zur Warteschlange hinzufügen und die Wiedergabe steuern.</p>
+          <button class="primary-btn full-width" id="btn-start-jam">Jam starten</button>
+          <div class="divider"><span>oder</span></div>
+          <div class="join-row">
+            <input type="text" id="jam-code-input" placeholder="Jam-Code (z.B. JAM-1234)" maxlength="10" />
+            <button class="secondary-btn" id="btn-join-jam">Beitreten</button>
+          </div>
+        </div>
+
+        <div class="jam-active" id="jam-active-view" style="display:none;">
+          <div class="jam-status-banner">
+            <div>
+              <span class="live-badge">● LIVE JAM</span>
+              <h4 id="jam-room-code">JAM-0000</h4>
+            </div>
+            <button class="icon-btn danger" id="btn-leave-jam" title="Jam verlassen">✕</button>
+          </div>
+          <p class="jam-hint">Öffne SpotyJam in einem zweiten Tab oder teile den Code, um live synchron zu hören!</p>
+          <button class="secondary-btn full-width" id="btn-copy-jam-code">Code kopieren</button>
+
+          <div class="jam-section">
+            <h5>Teilnehmer (<span id="jam-user-count">1</span>)</h5>
+            <ul class="jam-users" id="jam-users-list"></ul>
+          </div>
+
+          <div class="jam-section">
+            <h5>Gemeinsame Warteschlange</h5>
+            <ul class="jam-queue" id="jam-queue-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-body" id="panel-queue" style="display:none;">
+        <h5>Aktuell läuft</h5>
+        <div id="queue-now-playing" class="queue-item active"></div>
+        <h5 style="margin-top:16px;">Nächste Titel</h5>
+        <ul class="jam-queue" id="queue-list"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Player Bar -->
+  <footer class="player-bar">
+    <div class="player-left">
+      <img id="player-cover" src="" alt="" class="player-cover" />
+      <div class="player-meta">
+        <div id="player-title" class="player-title">Kein Titel ausgewählt</div>
+        <div id="player-artist" class="player-artist">Wähle ein Lied aus</div>
+      </div>
+      <button class="icon-btn like-btn" id="btn-like-current" title="Gefällt mir">♡</button>
+    </div>
+
+    <div class="player-center">
+      <div class="player-controls">
+        <button class="icon-btn" id="btn-shuffle" title="Zufallswiedergabe">🔀</button>
+        <button class="icon-btn" id="btn-prev" title="Vorheriger Titel">⏮</button>
+        <button class="play-pause-btn" id="btn-play-pause" title="Wiedergabe / Pause">▶</button>
+        <button class="icon-btn" id="btn-next" title="Nächster Titel">⏭</button>
+        <button class="icon-btn" id="btn-repeat" title="Wiederholen">🔁</button>
+      </div>
+      <div class="progress-row">
+        <span id="time-current" class="time-label">0:00</span>
+        <input type="range" id="seek-bar" min="0" max="100" value="0" step="0.1" />
+        <span id="time-total" class="time-label">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <button class="icon-btn" id="btn-fullscreen-player" title="Vollbild-Player & Visualizer">⛶</button>
+      <button class="icon-btn" id="btn-sleep-timer" title="Sleep Timer">⏱️</button>
+      <button class="icon-btn" id="btn-mute" title="Stummschalten">🔊</button>
+      <input type="range" id="volume-bar" min="0" max="1" step="0.01" value="0.8" />
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <div class="modal-backdrop" id="modal-import" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Spotify Playlist importieren</h3>
+        <button class="icon-btn" data-close-modal="modal-import">✕</button>
+      </div>
+      <p class="modal-desc">Füge den Link einer öffentlichen Spotify-Playlist ein. Alle Titel werden importiert und können komplett von Anfang bis Ende abgespielt werden.</p>
+      <input type="text" id="spotify-url-input" placeholder="https://open.spotify.com/playlist/..." />
+      <div class="sample-pills">
+        <span>Schnelltest:</span>
+        <button class="pill-small" data-sample-playlist="top50">🔥 Top 50 Global</button>
+        <button class="pill-small" data-sample-playlist="chill">🌙 Late Night Vibes</button>
+        <button class="pill-small" data-sample-playlist="workout">⚡ Gym & Energy</button>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" data-close-modal="modal-import">Abbrechen</button>
+        <button class="primary-btn" id="btn-confirm-import">Importieren</button>
+      </div>
+      <div id="import-status" class="import-status"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-eq" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>10-Band Equalizer & Visualizer</h3>
+        <button class="icon-btn" data-close-modal="modal-eq">✕</button>
+      </div>
+      <div class="eq-presets">
+        <button class="pill-small active" data-preset="flat">Flat</button>
+        <button class="pill-small" data-preset="bass">Bass Boost</button>
+        <button class="pill-small" data-preset="pop">Pop</button>
+        <button class="pill-small" data-preset="rock">Rock</button>
+        <button class="pill-small" data-preset="electronic">Electronic</button>
+      </div>
+      <div class="eq-sliders" id="eq-sliders"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Now Playing Overlay -->
+  <div class="fullscreen-overlay" id="fullscreen-overlay" style="display:none;">
+    <button class="icon-btn close-fs" id="btn-close-fs">✕</button>
+    <div class="fs-content">
+      <img id="fs-cover" src="" alt="" class="fs-cover" />
+      <h2 id="fs-title">Titel</h2>
+      <p id="fs-artist">Künstler</p>
+      <canvas id="visualizer-canvas" width="600" height="140"></canvas>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
