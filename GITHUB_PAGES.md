@@ -32,7 +32,21 @@ authRequired: false
 
 Zum Wiedereinschalten der Anmeldung ändere `false` wieder zu `true` und committe die Änderung.
 
-Wenn du Spotify verbinden möchtest, füge im Spotify Developer Dashboard als Redirect URI exakt `https://peterkimmel03.github.io/Spotify/index.html` hinzu. SpotyJam unterstützt den GitHub-Pages-Unterpfad `/Spotify/` für den Rücksprung nach Spotify.
+## Spotify-Fehler „redirect_uri stimmt nicht überein“
+
+SpotyJam sendet beim Spotify-Login diese Redirect URI:
+
+`https://peterkimmel03.github.io/Spotify/index.html`
+
+Diese Adresse muss **du als Besitzer der Spotify-App** in genau der Spotify Developer App eintragen, deren Client ID in SpotyJam verwendet wird (`6820409f71914127b9b4137c3c555e6c`). Dein Freund muss keine eigene Redirect URI in seinem Spotify-Konto eintragen.
+
+1. Öffne [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) und wähle deine SpotyJam-App mit der oben genannten Client ID.
+2. Öffne **Settings** und gehe zum Feld **Redirect URIs**.
+3. Füge exakt `https://peterkimmel03.github.io/Spotify/index.html` hinzu und klicke **Save**.
+4. Lass andere Redirect URIs, die du noch verwendest, stehen. Die neue GitHub-Pages-Adresse kommt als zusätzlicher Eintrag hinzu.
+5. Lade `https://peterkimmel03.github.io/Spotify/` neu und verbinde Spotify erneut.
+
+Der Eintrag muss exakt übereinstimmen: HTTPS, Groß-/Kleinschreibung und `/Spotify/index.html`. Kein abschließender Slash, keine Query-Parameter und nicht nur die Domain oder `/Spotify/`. Die GitHub-Pages-Unterpfad-Weiterleitung ist bereits im aktuellen App-Code berücksichtigt.
 
 ## Was der anmeldefreie Modus bedeutet
 
