@@ -23,6 +23,10 @@ window.SpotyJamCloud = (() => {
     return Boolean(config?.url && config?.anonKey);
   }
 
+  function isAuthRequired() {
+    return config?.authRequired !== false;
+  }
+
   function requireClient() {
     if (!client) throw new Error('Der Cloud-Client wurde noch nicht initialisiert.');
     return client;
@@ -167,6 +171,7 @@ window.SpotyJamCloud = (() => {
     initialize,
     isAllowedMember,
     isConfigured,
+    isAuthRequired,
     loadWorkspace,
     saveWorkspace,
     sendLoginLink,

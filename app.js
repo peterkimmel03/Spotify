@@ -3,7 +3,7 @@ const DB_NAME = 'SpotyJamDB';
 const DB_VERSION = 1;
 const SPOTIFY_CLIENT_ID = '6820409f71914127b9b4137c3c555e6c';
 const SPOTIFY_REDIRECT_URI = location.protocol === 'https:'
-  ? `${location.origin}/index.html`
+  ? new URL('index.html', location.href).href
   : 'http://127.0.0.1:8123/index.html';
 const SPOTIFY_SESSION_CLIENT_ID_KEY = 'spotify_session_client_id';
 if (sessionStorage.getItem(SPOTIFY_SESSION_CLIENT_ID_KEY) !== SPOTIFY_CLIENT_ID) {
@@ -249,8 +249,9 @@ function hideCloudGate() {
   document.getElementById('cloud-auth-gate').hidden = true;
   document.getElementById('app-shell').hidden = false;
   document.getElementById('player-bar').hidden = false;
-  document.getElementById('btn-copy-share-link').hidden = !cloud?.isConfigured();
-  document.getElementById('btn-cloud-signout').hidden = !cloud?.isConfigured();
+  const authEnabled = cloud?.isConfigured() && cloud.isAuthRequired();
+  document.getElementById('btn-copy-share-link').hidden = !authEnabled;
+  document.getElementById('btn-cloud-signout').hidden = !authEnabled;
 }
 
 function isLocalPreview() {
@@ -430,6 +431,11 @@ async function refreshCloudWorkspace() {
 }
 
 async function initializeCloudWorkspace() {
+  if (cloud?.isConfigured() && !cloud.isAuthRequired()) {
+    await loadInitialData();
+    return true;
+  }
+
   if (!cloud?.isConfigured()) {
     if (!isLocalPreview()) {
       showCloudGate('Cloud-Anmeldung ist auf dieser Website nicht eingerichtet. Prüfe supabase-config.js und veröffentliche cloud-client.js mit.');
@@ -959,7 +965,9 @@ async function startSpotifyLogin() {
     throw new Error('Spotify-Anmeldung über WLAN oder von draußen benötigt eine HTTPS-Adresse mit Redirect-URI im Spotify-Dashboard.');
   }
   const registeredRedirect = new URL(SPOTIFY_REDIRECT_URI);
-  if (location.origin !== registeredRedirect.origin || !['/', registeredRedirect.pathname].includes(location.pathname)) {
+  const appBasePath = new URL('.', registeredRedirect).pathname;
+  if (location.origin !== registeredRedirect.origin ||
+      ![appBasePath, registeredRedirect.pathname].includes(location.pathname)) {
     throw new Error(`Trage exakt ${SPOTIFY_REDIRECT_URI} unter Spotify Developer Dashboard → Settings → Redirect URIs ein.`);
   }
   if (location.protocol !== 'http:' && location.protocol !== 'https:') {
@@ -2494,7 +2502,12 @@ document.getElementById('cloud-login-form').addEventListener('submit', async (ev
     await cloud.sendLoginLink(email);
     status.textContent = 'Falls diese Adresse eingeladen wurde, kommt ein Anmeldelink per E-Mail. Prüfe auch den Spam-Ordner.';
   } catch (error) {
-    status.textContent = `Anmeldelink konnte nicht gesendet werden: ${error.message}`;
+    const errorMessage = String(error?.message || error);
+    if (error?.status === 429 || /email rate limit exceeded|rate.?limit/i.test(errorMessage)) {
+      status.textContent = 'Supabase hat das E-Mail-Limit erreicht. Der Standard-Mailversand ist auf wenige E-Mails pro Stunde begrenzt. Bitte jetzt nicht erneut klicken; warte, bis das Limit wieder frei ist. Für zuverlässige Anmeldungen muss ein eigener SMTP-Maildienst in Supabase eingerichtet werden.';
+    } else {
+      status.textContent = `Anmeldelink konnte nicht gesendet werden: ${errorMessage}`;
+    }
     status.dataset.error = 'true';
   } finally {
     submitButton.disabled = false;
@@ -2683,7 +2696,7 @@ document.addEventListener('keydown', (e) => {
   try {
     if (!await initializeCloudWorkspace()) return;
   } catch (error) {
-    if (cloud?.isConfigured()) {
+    if (cloud?.isConfigured() && cloud.isAuthRequired()) {
       showCloudGate(`Cloud konnte nicht gestartet werden: ${error.message}`, true);
     } else {
       showToast(`App konnte nicht gestartet werden: ${error.message}`);
