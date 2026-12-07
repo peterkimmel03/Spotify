@@ -39,6 +39,7 @@ Wenn du Spotify verbinden möchtest, füge im Spotify Developer Dashboard als Re
 - Die App speichert Playlists und Einstellungen im Browser des jeweiligen Besuchers. Diese lokalen Daten werden nicht automatisch zwischen Geräten oder Personen geteilt.
 - Die Anmeldung ist die Voraussetzung für die gemeinsame Supabase-Bibliothek und den Cloud-Speicher eigener Audiodateien. Beim Ausschalten der Anmeldung wird Supabase nicht verwendet.
 - Die vorhandenen Spotify-Playlistdaten sind weiterhin in der App enthalten. Spotify-Verbindung und Wiedergabe sind davon unabhängig.
+- Ein älterer, im Browser gespeicherter Stand der Spotify-Playlist wird beim Laden auf den aktuellen Katalog mit 161 Titeln aktualisiert.
 - Die Website selbst ist öffentlich. Jeder, der den Link kennt, kann sie öffnen und seine eigene lokale Bibliothek verwenden.
 
 Die GitHub-Pages-Website verwendet die Dateien im Repository-Hauptordner. Die separate `public/supabase-config.js` für Firebase Hosting wird durch diese Einstellung nicht geändert.

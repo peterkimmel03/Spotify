@@ -627,7 +627,7 @@ async function importLibraryBackup(file) {
 // Deine Faschingswagen 2027🥳 Playlist + eigene Lieder
 const FASCHINGSWAGEN_ID = '1xU47ZpYpGagDtwGXcA97a';
 const FASCHINGSWAGEN_COVER = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400&q=80';
-const FASCHINGSWAGEN_TRACKS_VERSION = 2;
+const FASCHINGSWAGEN_TRACKS_VERSION = 3;
 const FASCHINGSWAGEN_TRACKS = Array.isArray(window.SPOTIFY_TRACKS)
   ? window.SPOTIFY_TRACKS
   : [];
