@@ -3,14 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>SpotyJam — Dein Musik- & Jam-Player</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="app-shell">
+  <section class="cloud-auth-gate" id="cloud-auth-gate" hidden>
+    <div class="cloud-auth-card">
+      <div class="logo-text">SpotyJam</div>
+      <h1>Privater Gruppen-Zugang</h1>
+      <p>Diese Bibliothek ist nur für eingeladene E-Mail-Adressen verfügbar.</p>
+      <form id="cloud-login-form">
+        <label for="cloud-login-email">Eingeladene E-Mail-Adresse</label>
+        <input id="cloud-login-email" type="email" autocomplete="email" required />
+        <button class="primary-btn" id="cloud-login-submit" type="submit">Anmeldelink senden</button>
+      </form>
+      <p class="cloud-auth-status" id="cloud-auth-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="app-shell" id="app-shell">
     <!-- Left Sidebar -->
     <aside class="sidebar">
       <div class="logo-row">
@@ -48,7 +63,12 @@
           <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M11 16V7.85l-2.6 2.6L7 9l5-5 5 5-1.4 1.45-2.6-2.6V16h-2zm-5 4q-.825 0-1.413-.588T4 18v-3h2v3h12v-3h2v3q0 .825-.588 1.413T18 20H6z"/></svg>
           Eigene Lieder hinzufügen
         </button>
-        <input type="file" id="file-upload-input" accept="audio/*" multiple hidden />
+        <div class="backup-actions">
+          <button class="secondary-btn" id="btn-export-backup" type="button">Bibliothek sichern</button>
+          <button class="secondary-btn" id="btn-import-backup" type="button">Sicherung importieren</button>
+          <input id="backup-file-input" type="file" accept=".zip,application/zip" hidden />
+        </div>
+        <input type="file" id="file-upload-input" accept="audio/*,.mp3,.mpeg,.mp2,.mpga" multiple hidden />
 
         <div class="playlist-list" id="sidebar-playlists"></div>
       </div>
@@ -64,14 +84,42 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button class="pill-btn" id="btn-copy-share-link" type="button" title="Privaten App-Link kopieren" hidden>🔗 Teilen</button>
+          <button class="pill-btn" id="btn-cloud-signout" type="button" title="Abmelden" hidden>Abmelden</button>
+          <button class="pill-btn spotify-connect-btn" id="btn-spotify-connect" title="Mit deinem Spotify-Konto verbinden">
+            Spotify verbinden
+          </button>
           <button class="pill-btn eq-btn" id="btn-open-eq" title="Equalizer & Effekte">
             🎚️ Equalizer
           </button>
-          <button class="pill-btn jam-btn" id="btn-toggle-jam">
+          <button class="pill-btn jam-btn" id="btn-toggle-jam" title="Tab-Jam nur in Tabs dieses Browsers auf diesem Gerät">
             <span class="jam-dot"></span> Jam
           </button>
         </div>
       </header>
+
+      <section class="spotify-player-dock" id="spotify-player-dock" hidden aria-label="Spotify-Wiedergabe">
+        <div class="spotify-player-heading">
+          <div class="spotify-player-label" id="spotify-player-label">Offizieller Spotify-Player</div>
+          <a
+            class="spotify-open-link"
+            id="spotify-open-link"
+            href="https://open.spotify.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Bei Spotify öffnen ↗</a>
+        </div>
+        <p class="spotify-playback-help">
+          Verbinde oben dein Spotify Premium-Konto für vollständige Wiedergabe. Ohne Verbindung zeigt
+          Spotify hier nur eine Vorschau; der Link öffnet den Titel direkt bei Spotify.
+        </p>
+        <iframe
+          id="spotify-player-frame"
+          title="Spotify-Player"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+        ></iframe>
+      </section>
 
       <div class="view-container" id="view-container">
         <!-- Dynamic views rendered here -->
@@ -81,19 +129,20 @@
     <!-- Right Jam / Queue Panel -->
     <aside class="right-panel" id="right-panel">
       <div class="panel-tabs">
-        <button class="panel-tab active" data-tab="jam">Spotify Jam</button>
+        <button class="panel-tab active" data-tab="jam">Tab-Jam</button>
         <button class="panel-tab" data-tab="queue">Warteschlange</button>
+        <button class="mobile-jam-close" id="btn-close-jam-mobile" aria-label="Jam-Bereich schließen">✕</button>
       </div>
 
       <div class="panel-body" id="panel-jam">
         <div class="jam-card" id="jam-inactive-view">
           <div class="jam-hero-icon">🎧</div>
-          <h3>Starte einen Jam</h3>
-          <p>Höre gemeinsam mit Freunden in Echtzeit. Alle können Lieder zur Warteschlange hinzufügen und die Wiedergabe steuern.</p>
-          <button class="primary-btn full-width" id="btn-start-jam">Jam starten</button>
+          <h3>Starte einen Tab-Jam</h3>
+          <p>Synchronisiert nur SpotyJam-Tabs im selben Browser auf diesem Gerät. Für gemeinsames Hören über mehrere Geräte nutze Spotifys offizielle Jam-Funktion.</p>
+          <button class="primary-btn full-width" id="btn-start-jam">Tab-Jam starten</button>
           <div class="divider"><span>oder</span></div>
           <div class="join-row">
-            <input type="text" id="jam-code-input" placeholder="Jam-Code (z.B. JAM-1234)" maxlength="10" />
+            <input type="text" id="jam-code-input" placeholder="Code (gleicher Browser)" maxlength="10" />
             <button class="secondary-btn" id="btn-join-jam">Beitreten</button>
           </div>
         </div>
@@ -101,12 +150,12 @@
         <div class="jam-active" id="jam-active-view" style="display:none;">
           <div class="jam-status-banner">
             <div>
-              <span class="live-badge">● LIVE JAM</span>
+              <span class="live-badge">● LIVE TAB-JAM</span>
               <h4 id="jam-room-code">JAM-0000</h4>
             </div>
             <button class="icon-btn danger" id="btn-leave-jam" title="Jam verlassen">✕</button>
           </div>
-          <p class="jam-hint">Öffne SpotyJam in einem zweiten Tab oder teile den Code, um live synchron zu hören!</p>
+          <p class="jam-hint">Öffne SpotyJam in einem zweiten Tab desselben Browsers. Der Code funktioniert nicht auf anderen Geräten.</p>
           <button class="secondary-btn full-width" id="btn-copy-jam-code">Code kopieren</button>
 
           <div class="jam-section">
@@ -131,7 +180,7 @@
   </div>
 
   <!-- Bottom Player Bar -->
-  <footer class="player-bar">
+  <footer class="player-bar" id="player-bar">
     <div class="player-left">
       <img id="player-cover" src="" alt="" class="player-cover" />
       <div class="player-meta">
@@ -147,7 +196,7 @@
         <button class="icon-btn" id="btn-prev" title="Vorheriger Titel">⏮</button>
         <button class="play-pause-btn" id="btn-play-pause" title="Wiedergabe / Pause">▶</button>
         <button class="icon-btn" id="btn-next" title="Nächster Titel">⏭</button>
-        <button class="icon-btn" id="btn-repeat" title="Wiederholen">🔁</button>
+        <button class="icon-btn" id="btn-repeat" title="Wiederholung ausgeschaltet" aria-label="Wiederholung ausgeschaltet">🔁</button>
       </div>
       <div class="progress-row">
         <span id="time-current" class="time-label">0:00</span>
@@ -171,13 +220,12 @@
         <h3>Spotify Playlist importieren</h3>
         <button class="icon-btn" data-close-modal="modal-import">✕</button>
       </div>
-      <p class="modal-desc">Füge den Link einer öffentlichen Spotify-Playlist ein. Alle Titel werden importiert und können komplett von Anfang bis Ende abgespielt werden.</p>
+      <p class="modal-desc">Füge den Link einer Spotify-Playlist ein. Die Originaltitel werden über den offiziellen Spotify-Player wiedergegeben. Alternativ kannst du eigene Audiodateien hochladen.</p>
       <input type="text" id="spotify-url-input" placeholder="https://open.spotify.com/playlist/..." />
+      <textarea id="spotify-manual-tracks" rows="3" placeholder="Optional: Kopierte Lieder (je Zeile: Künstler - Songtitel)"></textarea>
       <div class="sample-pills">
-        <span>Schnelltest:</span>
-        <button class="pill-small" data-sample-playlist="top50">🔥 Top 50 Global</button>
-        <button class="pill-small" data-sample-playlist="chill">🌙 Late Night Vibes</button>
-        <button class="pill-small" data-sample-playlist="workout">⚡ Gym & Energy</button>
+        <span>Spotify-Playlist:</span>
+        <button class="pill-small" data-sample-playlist="fasching2027">🥳 Faschingswagen 2027</button>
       </div>
       <div class="modal-footer">
         <button class="secondary-btn" data-close-modal="modal-import">Abbrechen</button>
@@ -217,6 +265,9 @@
 
   <div id="toast-container" class="toast-container"></div>
 
-  <script src="app.js"></script>
+  <script src="supabase-config.js?v=3"></script>
+  <script src="cloud-client.js?v=6"></script>
+  <script src="spotify-tracks.js?v=2"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>
