@@ -145,10 +145,13 @@ const EQ_FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const EQ_PRESETS = {
   flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   bass: [7, 6, 4, 2, 0, 0, 0, 0, 1, 2],
+  'bass-bust': [24, 24, 21, 18, 12, 6, 0, -3, -6, -9],
   pop: [-1, 2, 4, 5, 3, 0, -1, 1, 3, 4],
   rock: [5, 4, 2, -1, -2, 1, 3, 4, 5, 5],
   electronic: [6, 5, 2, 0, -2, 2, 1, 4, 6, 6]
 };
+let eqValues = [...EQ_PRESETS.flat];
+let bassBustPreviousEq = null;
 
 function initAudioGraph() {
   if (graphConnected) return;
@@ -176,6 +179,42 @@ function initAudioGraph() {
   } catch (err) {
     console.warn('Web Audio Graph Fallback aktiv:', err);
   }
+}
+
+function applyEqValues(values, preset = null) {
+  initAudioGraph();
+  eqValues = [...values];
+  document.querySelectorAll('#eq-sliders input').forEach((input, index) => {
+    input.value = values[index];
+    if (eqFilters[index]) eqFilters[index].gain.value = values[index];
+  });
+  document.querySelectorAll('[data-preset]').forEach(button => {
+    const active = button.dataset.preset === preset;
+    button.classList.toggle('active', active);
+  });
+  const bassBustButton = document.getElementById('btn-bass-bust');
+  bassBustButton.classList.toggle('active', preset === 'bass-bust');
+  bassBustButton.setAttribute('aria-pressed', String(preset === 'bass-bust'));
+}
+
+function applyEqPreset(preset) {
+  const values = EQ_PRESETS[preset];
+  if (values) applyEqValues(values, preset);
+}
+
+function toggleBassBust() {
+  if (bassBustPreviousEq) {
+    const previousEq = bassBustPreviousEq;
+    bassBustPreviousEq = null;
+    const matchingPreset = Object.keys(EQ_PRESETS).find(preset =>
+      preset !== 'bass-bust' && EQ_PRESETS[preset].every((value, index) => value === previousEq[index])
+    );
+    applyEqValues(previousEq, matchingPreset || null);
+    return;
+  }
+
+  bassBustPreviousEq = [...eqValues];
+  applyEqPreset('bass-bust');
 }
 
 // IndexedDB Setup
@@ -2338,7 +2377,7 @@ function buildEqSliders() {
   const container = document.getElementById('eq-sliders');
   container.innerHTML = EQ_FREQS.map((f, i) => `
     <div class="eq-band">
-      <input type="range" min="-12" max="12" step="1" value="0" data-band="${i}" />
+      <input type="range" min="-12" max="24" step="1" value="0" data-band="${i}" />
       <span>${f >= 1000 ? (f / 1000) + 'k' : f}</span>
     </div>
   `).join('');
@@ -2348,6 +2387,10 @@ function buildEqSliders() {
       if (eqFilters[Number(e.target.dataset.band)]) {
         eqFilters[Number(e.target.dataset.band)].gain.value = Number(e.target.value);
       }
+      eqValues[Number(e.target.dataset.band)] = Number(e.target.value);
+      bassBustPreviousEq = null;
+      document.querySelectorAll('[data-preset]').forEach(button => button.classList.remove('active'));
+      document.getElementById('btn-bass-bust').setAttribute('aria-pressed', 'false');
     });
   });
 }
@@ -2575,16 +2618,21 @@ document.querySelectorAll('[data-sample-playlist]').forEach(btn => {
 document.getElementById('btn-open-eq').addEventListener('click', () => {
   document.getElementById('modal-eq').style.display = 'flex';
 });
+document.getElementById('btn-bass-bust').addEventListener('click', () => {
+  toggleBassBust();
+  if (state.spotifySdkActive || state.spotifyEmbedActive) {
+    showToast('Bass Bust wirkt nur bei lokalen Audiodateien, nicht im Spotify-Player.');
+  }
+});
 document.querySelectorAll('[data-preset]').forEach(btn => {
   btn.addEventListener('click', () => {
-    initAudioGraph();
-    const vals = EQ_PRESETS[btn.dataset.preset];
-    document.querySelectorAll('#eq-sliders input').forEach((inp, i) => {
-      inp.value = vals[i];
-      if (eqFilters[i]) eqFilters[i].gain.value = vals[i];
-    });
-    document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    const preset = btn.dataset.preset;
+    if (preset === 'bass-bust') {
+      toggleBassBust();
+      return;
+    }
+    bassBustPreviousEq = null;
+    applyEqPreset(preset);
   });
 });
 

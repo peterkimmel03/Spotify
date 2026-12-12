@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>SpotyJam — Dein Musik- & Jam-Player</title>
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -206,6 +206,7 @@
     </div>
 
     <div class="player-right">
+      <button class="pill-small" id="btn-bass-bust" title="Extremen Tiefbass für lokale Audiodateien ein- oder ausschalten" aria-label="Bass Bust" aria-pressed="false">Bass Bust</button>
       <button class="icon-btn" id="btn-fullscreen-player" title="Vollbild-Player & Visualizer">⛶</button>
       <button class="icon-btn" id="btn-sleep-timer" title="Sleep Timer">⏱️</button>
       <button class="icon-btn" id="btn-mute" title="Stummschalten">🔊</button>
@@ -244,6 +245,7 @@
       <div class="eq-presets">
         <button class="pill-small active" data-preset="flat">Flat</button>
         <button class="pill-small" data-preset="bass">Bass Boost</button>
+        <button class="pill-small" data-preset="bass-bust">Bass Bust</button>
         <button class="pill-small" data-preset="pop">Pop</button>
         <button class="pill-small" data-preset="rock">Rock</button>
         <button class="pill-small" data-preset="electronic">Electronic</button>
@@ -268,6 +270,6 @@
   <script src="supabase-config.js?v=4"></script>
   <script src="cloud-client.js?v=7"></script>
   <script src="spotify-tracks.js?v=3"></script>
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>
